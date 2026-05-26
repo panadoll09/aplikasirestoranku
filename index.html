@@ -1,0 +1,352 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusantara - Fine Local Dining</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth Custom Transitions */
+        .step-view {
+            display: none;
+        }
+        .step-view.active {
+            display: flex;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-[#121212] font-sans text-white antialiased min-h-screen flex justify-center">
+
+    <!-- Container Utama (Simulasi Layar Smartphone / Web App Maksimal Lebar) -->
+    <main class="w-full max-w-md bg-[#1a1a1a] min-h-screen flex flex-col relative shadow-2xl overflow-x-hidden border-x border-white/5">
+
+        <!-- ================= HALAMAN LOGIN ================= -->
+        <section id="view-login" class="step-view active flex-col items-center justify-center min-h-screen p-6">
+            <div class="mb-12 text-center">
+                <h1 class="text-4xl font-serif tracking-widest text-amber-500 uppercase">Nusantara</h1>
+                <p class="text-[10px] tracking-[0.25em] text-white/50 uppercase mt-1">Fine Local Dining</p>
+            </div>
+            <div class="w-full space-y-5">
+                <div class="space-y-2">
+                    <label class="text-xs uppercase tracking-wider text-white/50 ml-1">Nama Tamu</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30"></i>
+                        <input 
+                            type="text" 
+                            id="input-name"
+                            placeholder="Masukkan nama Anda..."
+                            class="w-full bg-white/5 border border-white/10 p-4 pl-12 rounded-2xl focus:outline-none focus:border-amber-500 transition-all text-white placeholder-white/30 text-sm"
+                        />
+                    </div>
+                </div>
+                <button 
+                    onclick="handleLoginSubmit()"
+                    class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-amber-900/20 active:scale-[0.98]"
+                >
+                    Masuk
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= HALAMAN PILIH MEJA & TIER ================= -->
+        <section id="view-selection" class="step-view flex-col min-h-screen p-6">
+            <h2 class="text-2xl font-serif mb-8 text-amber-500">Pengaturan Meja</h2>
+            <div class="space-y-6 flex-1">
+                <!-- Tipe Tempat / Tier -->
+                <div>
+                    <label class="text-xs uppercase tracking-wider text-white/50 block mb-3">Tipe Tempat</label>
+                    <div class="grid grid-cols-3 gap-3" id="tier-container">
+                        <button onclick="selectTier('Reguler')" id="tier-Reguler" class="tier-btn py-3 rounded-xl border border-amber-600 bg-amber-600 text-white text-sm font-semibold transition-all">
+                            Reguler
+                        </button>
+                        <button onclick="selectTier('Medium')" id="tier-Medium" class="tier-btn py-3 rounded-xl border border-white/10 bg-white/5 text-white/70 text-sm font-semibold transition-all">
+                            Medium
+                        </button>
+                        <button onclick="selectTier('VIP')" id="tier-VIP" class="tier-btn py-3 rounded-xl border border-white/10 bg-white/5 text-white/70 text-sm font-semibold transition-all">
+                            VIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nomor Kursi / Meja -->
+                <div>
+                    <label class="text-xs uppercase tracking-wider text-white/50 block mb-3">Nomor Kursi/Meja</label>
+                    <div class="grid grid-cols-4 gap-3" id="table-container">
+                        <!-- Generasi dinamis via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi -->
+            <div class="flex gap-4 mt-8 pt-4 border-t border-white/5">
+                <button 
+                    onclick="navigateTo('login')"
+                    class="w-1/3 bg-white/5 border border-white/10 py-4 rounded-2xl font-bold text-gray-300 active:scale-[0.98] transition-all"
+                >
+                    Kembali
+                </button>
+                <button 
+                    id="btn-confirm-table"
+                    disabled
+                    onclick="navigateTo('menu')"
+                    class="w-2/3 py-4 rounded-2xl font-bold shadow-xl bg-gray-800 text-gray-500 cursor-not-allowed transition-all active:scale-[0.98]"
+                >
+                    Lihat Menu
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= HALAMAN MENU UTAMA ================= -->
+        <section id="view-menu" class="step-view flex-col min-h-screen bg-[#fcfcfc] text-[#1a1a1a] pb-28">
+            <!-- Header Atas (Kembali ke Gelap untuk nuansa mewah) -->
+            <div class="bg-[#1a1a1a] p-6 rounded-b-[2.5rem] shadow-xl text-white">
+                <div class="flex justify-between items-center mb-1">
+                    <div>
+                        <p class="text-[9px] uppercase tracking-widest text-white/50">Selamat Datang,</p>
+                        <h3 class="text-xl font-serif text-amber-500" id="display-client-name">Nama Pelanggan</h3>
+                    </div>
+                    <div class="text-right">
+                        <span id="display-client-table" class="text-[10px] uppercase bg-amber-600/20 text-amber-500 px-3 py-1.5 rounded-full border border-amber-500/30 font-semibold tracking-wider">
+                            Table 0 • REGULER
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kategori Makanan Utama -->
+            <div class="p-6 space-y-8">
+                <section>
+                    <h4 class="text-xs uppercase tracking-widest font-extrabold text-gray-400 mb-6 flex items-center gap-2">
+                        <span class="h-[1px] w-6 bg-amber-600"></span> Hidangan Utama
+                    </h4>
+                    <div id="makanan-list" class="space-y-6">
+                        <!-- Rendered by JS -->
+                    </div>
+                </section>
+
+                <section class="border-t border-gray-100 pt-8">
+                    <h4 class="text-xs uppercase tracking-widest font-extrabold text-gray-400 mb-6 flex items-center gap-2">
+                        <span class="h-[1px] w-6 bg-amber-600"></span> Minuman Segar
+                    </h4>
+                    <div id="minuman-list" class="space-y-6">
+                        <!-- Rendered by JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Floating Cart Panel -->
+            <div id="floating-cart" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-sm hidden z-40">
+                <button 
+                    onclick="navigateTo('checkout')"
+                    class="w-full bg-[#1a1a1a] text-white p-4 rounded-2xl flex justify-between items-center shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all"
+                >
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-600 p-2.5 rounded-xl">
+                            <i data-lucide="shopping-bag" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div class="text-left">
+                            <span class="font-bold text-sm block" id="cart-qty-text">0 Pesanan</span>
+                            <span class="text-[10px] text-white/50 uppercase">Lihat Detail</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-amber-400 text-base" id="cart-total-text">Rp 0</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-amber-400"></i>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= HALAMAN CHECKOUT / STRUK ================= -->
+        <section id="view-checkout" class="step-view flex-col min-h-screen bg-white text-[#1a1a1a]">
+            <!-- Header Checkout -->
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h2 class="text-xl font-serif font-bold text-gray-900">Konfirmasi Pesanan</h2>
+                <button onclick="navigateTo('menu')" class="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- List Item Checkout -->
+            <div class="flex-1 p-6 space-y-6 overflow-y-auto">
+                <div id="checkout-items-container" class="space-y-4">
+                    <!-- Dynamic rendering of selected items -->
+                </div>
+
+                <!-- Rincian Biaya -->
+                <div class="pt-6 border-t border-gray-100 space-y-3">
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>Detail Meja</span>
+                        <span class="font-semibold text-gray-800" id="checkout-table-info">Meja - (-)</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>Service Charge (10%)</span>
+                        <span class="font-semibold text-gray-800" id="checkout-tax-text">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-lg font-extrabold pt-4 border-t border-gray-100 text-gray-900">
+                        <span>Total Bayar</span>
+                        <span class="text-amber-700 text-xl" id="checkout-grandtotal-text">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Metode Pembayaran -->
+                <div class="space-y-4 pt-6 border-t border-gray-100">
+                    <p class="text-xs uppercase font-extrabold text-gray-400 tracking-wider">Metode Pembayaran</p>
+                    <div class="grid grid-cols-2 gap-3" id="payment-methods-grid">
+                        <button onclick="selectPaymentMethod('qr')" id="pm-qr" class="p-4 rounded-xl border border-gray-200 bg-gray-50 flex flex-col items-center gap-2 transition-all hover:border-amber-600">
+                            <i data-lucide="smartphone" class="w-6 h-6 text-gray-600"></i>
+                            <span class="text-[10px] font-bold tracking-wider uppercase">QRIS / E-Wallet</span>
+                        </button>
+                        <button onclick="selectPaymentMethod('card')" id="pm-card" class="p-4 rounded-xl border border-gray-200 bg-gray-50 flex flex-col items-center gap-2 transition-all hover:border-amber-600">
+                            <i data-lucide="credit-card" class="w-6 h-6 text-gray-600"></i>
+                            <span class="text-[10px] font-bold tracking-wider uppercase">Kartu Kredit</span>
+                        </button>
+                        <button onclick="selectPaymentMethod('transfer')" id="pm-transfer" class="p-4 rounded-xl border border-gray-200 bg-gray-50 flex flex-col items-center gap-2 transition-all hover:border-amber-600">
+                            <i data-lucide="banknote" class="w-6 h-6 text-gray-600"></i>
+                            <span class="text-[10px] font-bold tracking-wider uppercase">Transfer</span>
+                        </button>
+                        <button onclick="selectPaymentMethod('cash')" id="pm-cash" class="p-4 rounded-xl border border-gray-200 bg-gray-50 flex flex-col items-center gap-2 transition-all hover:border-amber-600">
+                            <i data-lucide="wallet" class="w-6 h-6 text-gray-600"></i>
+                            <span class="text-[10px] font-bold tracking-wider uppercase">Cash di Kasir</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Pesan Sekarang -->
+            <div class="p-6 border-t border-gray-100">
+                <button 
+                    id="btn-process-payment"
+                    disabled
+                    onclick="navigateTo('payment')"
+                    class="w-full py-4 rounded-2xl font-bold shadow-lg transition-all bg-gray-200 text-gray-400 cursor-not-allowed active:scale-[0.98]"
+                >
+                    Proses Pembayaran
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= HALAMAN PROSES PEMBAYARAN ================= -->
+        <section id="view-payment" class="step-view flex-col items-center justify-center min-h-screen p-6">
+            <div class="w-full bg-white rounded-[2.5rem] p-8 text-center text-gray-900 shadow-2xl">
+                <h3 class="text-xl font-serif font-bold text-gray-900 mb-1">Selesaikan Pembayaran</h3>
+                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-6" id="payment-method-subtitle">METODE</p>
+                
+                <!-- Frame QR Dinamis -->
+                <div id="payment-qr-container" class="bg-gray-50 p-6 rounded-3xl mb-6 flex flex-col items-center border-2 border-dashed border-gray-200">
+                    <div class="w-48 h-48 bg-white p-2.5 border-4 border-[#1a1a1a] rounded-xl relative">
+                        <!-- Mock QR Grid JS Generated -->
+                        <div id="qr-matrix" class="w-full h-full grid grid-cols-6 grid-rows-6 gap-1 opacity-95">
+                            <!-- JS Inject grid blocks -->
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="bg-white px-2 py-1 rounded shadow-md font-extrabold text-[10px] border border-gray-100 tracking-widest text-[#1a1a1a]">PAY</div>
+                        </div>
+                    </div>
+                    <p class="mt-4 font-mono font-bold text-base tracking-widest text-gray-700" id="payment-invoice-id">NUSA-0000</p>
+                </div>
+
+                <!-- Box Pengumuman Cash / Tunai -->
+                <div id="payment-cash-container" class="bg-amber-50 p-6 rounded-3xl mb-6 flex flex-col items-center border border-amber-200 hidden">
+                    <div class="bg-amber-100 p-4 rounded-full mb-4">
+                        <i data-lucide="bell-ring" class="w-8 h-8 text-amber-700 animate-bounce"></i>
+                    </div>
+                    <h4 class="font-serif font-bold text-amber-900 text-base mb-2">Mohon Menuju ke Kasir</h4>
+                    <p class="text-xs text-amber-800 leading-relaxed text-center mb-4">
+                        Silakan tunjukkan layar HP ini ke kasir utama kami untuk menyelesaikan pembayaran secara tunai.
+                    </p>
+                    <div class="w-full border-t border-amber-200 pt-3 text-left space-y-1.5 text-xs text-amber-900">
+                        <div class="flex justify-between">
+                            <span class="opacity-80">Nama Pelanggan:</span>
+                            <span class="font-bold" id="cash-client-name">Name</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>No. Meja:</span>
+                            <span class="font-bold" id="cash-client-table">Table 0 (Tier)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-left mb-6 space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400 font-semibold uppercase tracking-wider text-[11px]">Total Tagihan</span>
+                        <span class="font-extrabold text-xl text-amber-700" id="payment-grandtotal-text">Rp 0</span>
+                    </div>
+                    <p id="payment-instruction-note" class="text-[10px] text-center text-gray-400 italic pt-2 border-t border-gray-100">
+                        QR berlaku untuk GoPay, DANA, OVO, ShopeePay & QRIS
+                    </p>
+                </div>
+
+                <button 
+                    onclick="navigateTo('success')"
+                    class="w-full bg-[#1a1a1a] hover:bg-black text-white py-4 rounded-2xl font-bold shadow-lg transition-all active:scale-[0.98]"
+                    id="btn-confirm-payment"
+                >
+                    Konfirmasi Sudah Bayar
+                </button>
+                <button 
+                    onclick="navigateTo('checkout')"
+                    class="mt-4 text-xs font-semibold text-gray-400 hover:text-red-500 transition-colors"
+                >
+                    Batalkan & Ganti Metode
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= HALAMAN SUKSES ================= -->
+        <section id="view-success" class="step-view flex-col items-center justify-center min-h-screen p-6 text-center">
+            <div class="bg-green-600/15 p-6 rounded-full mb-6">
+                <i data-lucide="check-circle" class="w-16 h-16 text-green-500"></i>
+            </div>
+            <h2 class="text-3xl font-serif text-amber-500 mb-2">Terima Kasih!</h2>
+            <p class="text-sm text-gray-400 mb-8 max-w-[280px] leading-relaxed">
+                Pesanan Anda telah diterima dan langsung disiapkan oleh chef terbaik kami.
+            </p>
+            
+            <!-- Ringkasan Info Meja & Antrean -->
+            <div class="w-full bg-white/5 border border-white/10 rounded-3xl p-6 text-left mb-8 space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs text-white/40 uppercase tracking-wider font-semibold">Pelanggan</span>
+                    <span class="font-bold text-sm" id="success-client-name">Nama</span>
+                </div>
+                <div class="flex justify-between items-center border-t border-white/5 pt-4">
+                    <span class="text-xs text-white/40 uppercase tracking-wider font-semibold">Nomor Meja</span>
+                    <span class="font-bold text-sm" id="success-table-info">Meja 0 (Tier)</span>
+                </div>
+                <div class="flex justify-between items-center border-t border-white/5 pt-4">
+                    <span class="text-xs text-white/40 uppercase tracking-wider font-semibold">Estimasi Saji</span>
+                    <span class="font-bold text-sm text-amber-500">15 - 20 Menit</span>
+                </div>
+            </div>
+
+            <!-- Double Button Actions -->
+            <di
